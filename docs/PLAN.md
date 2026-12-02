@@ -135,7 +135,7 @@ or skipped (setting).
 | # | Milestone | Output | Rough size |
 |---|---|---|---|
 | M0 | Engine benchmark | `bench/` — done | ✅ |
-| M1 | **Spike on real machine** | WXT skeleton; confirm (a) extension fetches carry login cookies, (b) staging → external drive copy + crash test on Windows, (c) real Drive & Dropbox links: listing + parallel speed on the editor's line. Built-in "test this link" tool | 2–3 days |
+| M1 | **Spike on real machine** — built, see status below | WXT skeleton; confirm (a) extension fetches carry login cookies, (b) staging → external drive copy + crash test on Windows, (c) real Drive & Dropbox links: listing + parallel speed on the editor's line. Built-in "test this link" tool | 2–3 days |
 | M2 | **MVP: Drive + Dropbox** | Dashboard, scan tree, queue, dynamic-split engine, crash-safe resume, verify+copy, final report, keep-awake. Used on one real wedding job | ~2 weeks |
 | M3 | More providers | WeTransfer, OneDrive (personal + business), TeraBox | ~1 week each, TeraBox most effort |
 | M4 | Polish | Re-sync, skip patterns, multiple jobs, notifications, settings, log export for bug reports | ~1 week |
@@ -162,3 +162,24 @@ or skipped (setting).
 | Provider-side limits (Dropbox 20 GB/day on sharer's free plan, Drive "too many downloads", TeraBox free speed) | Detect and show a clear message + auto-retry later; never try to bypass |
 | System drive low on space for staging | Staging cap + warning before start |
 | Dashboard tab closed | Pause/resume cleanly; M4: explore offscreen document so it runs without a visible tab |
+
+---
+
+## Status log
+
+### M1 — built (Dec 2026)
+- `extension/`: WXT + React + Tailwind MV3 extension, loads unpacked.
+- Providers: Google Drive (verified live: listing, nested folders, Range downloads) and
+  Dropbox (format from cyberdrop-dl's source, unit-tested with mocks — **needs one real link**).
+- Engine: dynamic-split parallel downloader in a worker → OPFS staging (in-place, crash-safe)
+  → one-pass copy into the chosen folder. 32 unit tests (drops, expired links, resume,
+  checkpoint safety, abort, no-Range servers).
+- End-to-end (`npm run e2e`): real extension in Chromium scanned a public Drive folder
+  (5 folders, 6 files), downloaded all files byte-identical, recreated empty folders,
+  and skipped everything on a second run.
+- Dashboard test tools: link scan, speed test (1/4/6 connections), disk speed, crash test,
+  login check, full test download, copyable report.
+
+Still to confirm on the editor's Windows PC (that's what the test tools are for):
+real-link speeds with parallel connections, external-drive copy speed, crash survival on a
+user-picked folder, Dropbox listing on a real link, Drive files > 100 MB (virus-scan page).
