@@ -1,0 +1,37 @@
+{
+  "smoke": {
+    "config": {
+      "link": 40,
+      "perConn": 0,
+      "ttfb": 20,
+      "dropMB": 8
+    },
+    "sizeMB": 64,
+    "runs": [
+      {
+        "conc": 3,
+        "chunk": "4MB",
+        "MBps": 39.67,
+        "pctOfPossible": 99,
+        "pctOfLink": 99,
+        "requests": 24,
+        "retries": 8,
+        "drops": 8,
+        "overheadMB": 0.6,
+        "verified": true
+      },
+      {
+        "conc": 3,
+        "chunk": "dynamic",
+        "MBps": 36.85,
+        "pctOfPossible": 92,
+        "pctOfLink": 92,
+        "requests": 9,
+        "retries": 5,
+        "drops": 5,
+        "overheadMB": 2.3,
+        "verified": true
+      }
+    ]
+  }
+}

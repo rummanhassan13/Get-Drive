@@ -1,0 +1,18 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Get-Drive engine bench</title>
+<pre id="log"></pre>
+<script>
+  // Called from the Playwright driver: run(cmd, args) -> result from the engine worker.
+  window.progress = null;
+  window.run = (cmd, args) => new Promise((resolve, reject) => {
+    const w = new Worker('engine.js');
+    w.onmessage = e => {
+      const m = e.data;
+      if (m.type === 'progress') { window.progress = m; return; }
+      w.terminate();
+      m.type === 'done' ? resolve(m.result) : reject(new Error(m.error));
+    };
+    w.postMessage({ cmd, args });
+  });
+</script>
