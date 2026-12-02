@@ -37,7 +37,7 @@ for (const sink of ['sah', 'writable']) {
     const p = await page.evaluate(() => window.progress).catch(() => null);
     if (p && p.done >= SIZE / 2) break;
   }
-  execSync(`pkill -9 -f -- '${dir}' || true`);
+  execSync(`pkill -9 -f -- '[u]ser-data-dir=${dir}' || true`); // [u] so pkill doesn't match its own shell
   await new Promise(r => setTimeout(r, 1500));
 
   // Phase 2: relaunch, look at what survived, resume, verify.
@@ -61,8 +61,9 @@ for (const sink of ['sah', 'writable']) {
     results.diskWrite = await page.evaluate(() => window.run('writeBench', { sizeMB: 2048, blockMB: 4 }));
     console.log('diskWrite', JSON.stringify(results.diskWrite));
   }
-  execSync(`pkill -9 -f -- '${dir}' || true`);
-  fs.rmSync(dir, { recursive: true, force: true });
+  execSync(`pkill -9 -f -- '[u]ser-data-dir=${dir}' || true`); // [u] so pkill doesn't match its own shell
+  await new Promise(r => setTimeout(r, 1500));
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
 }
 fs.writeFileSync(new URL('./results/crash.json', import.meta.url), JSON.stringify(results, null, 2));
 server.close();

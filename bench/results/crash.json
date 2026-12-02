@@ -1,0 +1,21 @@
+{
+  "sah": {
+    "fileBytesOnDiskAfterKillMB": 943,
+    "resumedFromMB": 512,
+    "verified": true,
+    "badPages": 0
+  },
+  "diskWrite": {
+    "sahMBps": 830.6294613888341,
+    "writableMBps": 324.53846763330955,
+    "writableCloseMs": 0.6000000000931323,
+    "reopenKeepExistingMs": 6159.199999999721
+  },
+  "writable": {
+    "fileBytesOnDiskAfterKillMB": 0,
+    "resumedFromMB": 523,
+    "reopenMs": 1,
+    "verified": false,
+    "badPages": 133888
+  }
+}
