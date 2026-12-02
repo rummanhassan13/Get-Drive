@@ -68,6 +68,19 @@ class Bucket {
 }
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+export const SHARE_TREE = {
+  title: 'Test Wedding',
+  folders: ['Haldi', 'Haldi/Cam A', 'Haldi/Cam B', 'Mehndi', 'Empty Folder'],
+  files: [
+    { relPath: 'Haldi/Cam A/C0001.MP4', size: 300 * MB },
+    { relPath: 'Haldi/Cam A/C0002.MP4', size: 120 * MB + 12345 },
+    { relPath: 'Haldi/Cam B/C0001.MP4', size: 200 * MB + 4096 },
+    { relPath: 'Mehndi/clip: final?.mov', size: 50 * MB + 7 },
+    { relPath: 'Mehndi/notes.txt', size: 1000 },
+    { relPath: 'Mehndi/empty.txt', size: 0 },
+  ],
+};
 const PUBLIC = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public');
 
 export function startServer(port = 0) {
@@ -86,6 +99,12 @@ export function startServer(port = 0) {
     }
     if (url.pathname === '/stats') { res.end(JSON.stringify(stats)); return; }
     if (url.pathname === '/pattern') { res.end(PATTERN); return; }
+    if (url.pathname === '/share/tree') {
+      // A small "wedding" share for the extension's end-to-end tests.
+      res.setHeader('Content-Type', 'application/json');
+      res.end(JSON.stringify(SHARE_TREE));
+      return;
+    }
     if (url.pathname === '/file') {
       const size = Number(url.searchParams.get('size'));
       stats.requests++;

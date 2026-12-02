@@ -42,6 +42,14 @@ export async function listStaging(): Promise<{ name: string; size: number }[]> {
   return out;
 }
 
+export const PART_SUFFIX = '.getdrive-part';
+
+async function parentDir(root: FileSystemDirectoryHandle, relPath: string): Promise<FileSystemDirectoryHandle> {
+  let dir = root;
+  for (const p of relPath.split('/').filter(Boolean).slice(0, -1)) dir = await dir.getDirectoryHandle(p, { create: true });
+  return dir;
+}
+
 /** Creates (if needed) the nested folders of relPath under root and returns the file handle. */
 export async function destFileHandle(root: FileSystemDirectoryHandle, relPath: string): Promise<FileSystemFileHandle> {
   const parts = relPath.split('/').filter(Boolean);
@@ -67,13 +75,19 @@ export async function copyStagedToDest(
   dest: FileSystemDirectoryHandle,
   relPath: string,
   onProgress?: (copied: number, total: number) => void,
+  signal?: AbortSignal,
 ): Promise<{ bytes: number; secs: number }> {
   const t0 = performance.now();
   const file = await (await (await stagingDir()).getFileHandle(name)).getFile();
-  const out = await (await destFileHandle(dest, relPath)).createWritable();
+  // Write under a temporary name and rename at the end: the real name only ever appears on a
+  // complete file, even if the drive is unplugged or the PC dies mid-copy.
+  const finalName = relPath.split('/').pop()!;
+  const partHandle = await destFileHandle(dest, `${relPath}${PART_SUFFIX}`);
+  const out = await partHandle.createWritable();
   const CHUNK = 16 * 1024 * 1024;
   try {
     for (let off = 0; off < file.size; off += CHUNK) {
+      if (signal?.aborted) throw new DOMException('Copy cancelled', 'AbortError');
       const chunk = new Uint8Array(await file.slice(off, Math.min(file.size, off + CHUNK)).arrayBuffer());
       await out.write(chunk);
       onProgress?.(Math.min(file.size, off + CHUNK), file.size);
@@ -83,5 +97,28 @@ export async function copyStagedToDest(
     await out.abort().catch(() => {});
     throw e;
   }
+  const dir = await parentDir(dest, relPath);
+  await dir.removeEntry(finalName).catch(() => {}); // replace an older/incomplete copy
+  await (partHandle as FileSystemFileHandle & { move(name: string): Promise<void> }).move(finalName);
   return { bytes: file.size, secs: (performance.now() - t0) / 1000 };
+}
+
+/** Size of relPath inside root, or -1 if it doesn't exist. */
+export async function destFileSize(root: FileSystemDirectoryHandle, relPath: string): Promise<number> {
+  try {
+    const parts = relPath.split('/').filter(Boolean);
+    let dir = root;
+    for (const p of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(p);
+    return (await (await dir.getFileHandle(parts[parts.length - 1])).getFile()).size;
+  } catch {
+    return -1;
+  }
+}
+
+export async function stagedFileSize(name: string): Promise<number> {
+  try {
+    return (await (await (await stagingDir()).getFileHandle(name)).getFile()).size;
+  } catch {
+    return -1;
+  }
 }

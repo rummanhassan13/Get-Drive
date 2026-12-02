@@ -15,7 +15,7 @@ const PROVIDER_HOSTS = [
 export default defineConfig({
   modules: ['@wxt-dev/module-react'],
   vite: () => ({ plugins: [tailwindcss()] }),
-  manifest: {
+  manifest: ({ mode }) => ({
     name: 'Get-Drive',
     description: 'Download whole shared folders (Google Drive, Dropbox, …) with resume, full speed and the same folder structure.',
     permissions: [
@@ -26,8 +26,10 @@ export default defineConfig({
       'declarativeNetRequestWithHostAccess',
       'contextMenus',
       'tabs',
+      'notifications',
     ],
-    host_permissions: PROVIDER_HOSTS,
+    // The e2e build may also talk to the local fake cloud used by the automated tests.
+    host_permissions: mode === 'e2e' ? [...PROVIDER_HOSTS, 'http://127.0.0.1/*'] : PROVIDER_HOSTS,
     action: { default_title: 'Open Get-Drive' },
-  },
+  }),
 });

@@ -1,7 +1,7 @@
 // Engine worker: owns all heavy I/O (network → OPFS staging → destination drive).
 // Talks to the dashboard page with a tiny request/response protocol (see engineClient.ts).
 import { bytesDone, downloadSegmented, type Segment } from './segmented';
-import { copyStagedToDest, deleteStaging, listStaging, openStagingSink, stagingDir } from './staging';
+import { copyStagedToDest, deleteStaging, listStaging, openStagingSink, stagedFileSize, stagingDir } from './staging';
 
 type Req = { id: number; cmd: string; args: any };
 const MB = 1024 * 1024;
@@ -65,9 +65,25 @@ const commands: Record<string, (args: any, id: number) => Promise<unknown>> = {
   },
 
   async copyToDest(args: { key: string; dest: FileSystemDirectoryHandle; relPath: string; deleteAfter?: boolean }, id) {
-    const r = await copyStagedToDest(args.key, args.dest, args.relPath, (copied, total) => event(id, { kind: 'copy-progress', copied, total }));
-    if (args.deleteAfter) await deleteStaging(args.key);
-    return { ...r, bytesPerSec: r.bytes / r.secs };
+    const ctrl = new AbortController();
+    aborts.set(`copy:${args.key}`, ctrl);
+    try {
+      const r = await copyStagedToDest(args.key, args.dest, args.relPath,
+        (copied, total) => event(id, { kind: 'copy-progress', copied, total }), ctrl.signal);
+      if (args.deleteAfter) await deleteStaging(args.key);
+      return { ...r, bytesPerSec: r.bytes / r.secs };
+    } finally {
+      aborts.delete(`copy:${args.key}`);
+    }
+  },
+
+  async stagedSize(args: { key: string }) {
+    return stagedFileSize(args.key);
+  },
+
+  async freeBytes() {
+    const est = await navigator.storage.estimate();
+    return Math.max(0, (est.quota ?? 0) - (est.usage ?? 0));
   },
 
   async deleteStaging(args: { key: string }) {

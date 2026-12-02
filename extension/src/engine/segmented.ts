@@ -35,6 +35,10 @@ export interface DownloadOptions {
   maxRetriesWithoutProgress?: number;
   fetchImpl?: typeof fetch;
   sleep?: (ms: number) => Promise<void>;
+  /** True while the computer has no network. Failures while offline don't count as attempts. */
+  isOffline?: () => boolean;
+  /** Resolves when the network is back. */
+  waitForOnline?: () => Promise<void>;
 }
 
 export interface DownloadStats {
@@ -52,6 +56,18 @@ export class DownloadError extends Error {
 
 const ALIGN = 64 * 1024;
 const defaultSleep = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
+const defaultIsOffline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
+const defaultWaitForOnline = () => new Promise<void>(resolve => {
+  if (typeof addEventListener !== 'function') return resolve();
+  const done = () => { clearInterval(poll); removeEventListener('online', done); resolve(); };
+  addEventListener('online', done);
+  const poll = setInterval(() => { if (!defaultIsOffline()) done(); }, 5000);
+});
+const abortPromise = (signal?: AbortSignal) => new Promise<void>(resolve => {
+  if (!signal) return;
+  if (signal.aborted) return resolve();
+  signal.addEventListener('abort', () => resolve(), { once: true });
+});
 
 export function initialSegments(size: number, connections: number): Segment[] {
   if (size <= 0) return [];
@@ -70,6 +86,7 @@ export async function downloadSegmented(opts: DownloadOptions): Promise<Download
     size, sink, signal, onCheckpoint, onProgress,
     checkpointMs = 500, blockSize = 1024 * 1024, minSplit = 4 * 1024 * 1024,
     maxRetriesWithoutProgress = 8, fetchImpl = fetch, sleep = defaultSleep,
+    isOffline = defaultIsOffline, waitForOnline = defaultWaitForOnline,
   } = opts;
   const connections = Math.max(1, opts.connections);
   const segments: Segment[] = opts.segments?.map(s => ({ ...s })) ?? initialSegments(size, connections);
@@ -192,6 +209,12 @@ export async function downloadSegmented(opts: DownloadOptions): Promise<Download
         await flushBuf(); // bytes that did arrive are valid — keep them
         if (signal?.aborted) return;
         stats.retries++;
+        if (isOffline()) {
+          // Internet is down: wait as long as it takes, then carry on from the same byte.
+          await Promise.race([waitForOnline(), abortPromise(signal)]);
+          failures = 0;
+          continue;
+        }
         failures = seg.pos > startPos ? 0 : failures + 1; // only count attempts that made no progress
         if (failures > maxRetriesWithoutProgress) {
           fatal = e instanceof Error ? e : new Error(String(e));

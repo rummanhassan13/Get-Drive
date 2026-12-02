@@ -1,4 +1,4 @@
-export type ProviderId = 'gdrive' | 'dropbox';
+export type ProviderId = 'gdrive' | 'dropbox' | 'testcloud';
 
 export interface RemoteFile {
   /** Provider's id for the file (Drive file id, Dropbox file view URL, …). */

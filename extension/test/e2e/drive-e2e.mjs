@@ -45,9 +45,10 @@ try {
   const summary = await page.getByTestId('scan-result').innerText();
   console.log('SCAN:', summary.split('\n').slice(0, 6).join(' | '));
 
-  await page.getByTestId('download-all').click();
-  await page.getByTestId('download-summary').waitFor({ timeout: 300_000 });
-  console.log('DOWNLOAD:', (await page.getByTestId('download-summary').innerText()).split('\n')[0]);
+  const jobDone = () => page.waitForFunction(() => document.querySelector('[data-testid=job-status]')?.textContent === 'Completed', null, { timeout: 300_000 });
+  await page.getByTestId('start-download').click();
+  await jobDone();
+  console.log('DOWNLOAD:', await page.getByTestId('job-counts').first().innerText());
 
   // Read back every file from the destination and hash it.
   const got = await page.evaluate(async () => {
@@ -80,11 +81,15 @@ try {
     if (have !== want) fail(`content mismatch ${rel}`);
   }
 
-  // Second run must skip everything (already present with same size).
-  await page.getByTestId('download-all').click();
-  await page.waitForFunction(() => /already there/.test(document.querySelector('[data-testid=download-summary]')?.textContent ?? '') &&
-    /0 saved/.test(document.querySelector('[data-testid=download-summary]')?.textContent ?? ''), null, { timeout: 120_000 });
-  console.log('RERUN:', (await page.getByTestId('download-summary').innerText()).split('\n')[0]);
+  // A second job for the same link into the same folder must skip everything.
+  await page.goto(`chrome-extension://${id}/dashboard.html?link=${encodeURIComponent(LINK)}`);
+  await page.getByTestId('scan-result').waitFor({ timeout: 60_000 });
+  await page.getByTestId('start-download').click();
+  await page.waitForFunction(() => document.querySelectorAll('[data-testid=job-row]').length === 2, null, { timeout: 30_000 });
+  await jobDone();
+  const counts = await page.getByTestId('job-counts').first().innerText();
+  console.log('RERUN:', counts);
+  if (!/6 already there/.test(counts)) fail('second job did not skip existing files');
 } finally {
   await ctx.close();
   fs.rmSync(profile, { recursive: true, force: true });

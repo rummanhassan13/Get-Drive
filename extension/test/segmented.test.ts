@@ -149,4 +149,25 @@ describe('downloadSegmented', () => {
     await expect(downloadSegmented({ size, connections: 2, sink, fetchImpl, getUrl: async () => 'u', sleep: quickSleep }))
       .rejects.toThrow(/byte-range/);
   });
+
+  it('waits out an internet outage without giving up', async () => {
+    const size = 8 * MB;
+    let offline = false, onlineWaits = 0, calls = 0;
+    const { fetchImpl: real } = fakeServer({ size });
+    const fetchImpl = (async (u: string, i?: RequestInit) => {
+      calls++;
+      if (calls <= 30) { offline = true; throw new TypeError('Failed to fetch'); }
+      return real(u, i);
+    }) as unknown as typeof fetch;
+    const { data, sink } = memorySink(size);
+    // The "network" is down for 30 attempts, far more than maxRetriesWithoutProgress.
+    const stats = await downloadSegmented({
+      size, connections: 1, sink, fetchImpl, getUrl: async () => 'u', sleep: quickSleep, maxRetriesWithoutProgress: 2,
+      isOffline: () => offline,
+      waitForOnline: async () => { onlineWaits++; if (onlineWaits > 28) offline = false; },
+    });
+    expect(stats.completed).toBe(true);
+    expect(onlineWaits).toBeGreaterThan(2); // more than maxRetries — outages don't count
+    expect(verify(data)).toBe(-1);
+  });
 });

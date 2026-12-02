@@ -136,7 +136,7 @@ or skipped (setting).
 |---|---|---|---|
 | M0 | Engine benchmark | `bench/` — done | ✅ |
 | M1 | **Spike on real machine** — built, see status below | WXT skeleton; confirm (a) extension fetches carry login cookies, (b) staging → external drive copy + crash test on Windows, (c) real Drive & Dropbox links: listing + parallel speed on the editor's line. Built-in "test this link" tool | 2–3 days |
-| M2 | **MVP: Drive + Dropbox** | Dashboard, scan tree, queue, dynamic-split engine, crash-safe resume, verify+copy, final report, keep-awake. Used on one real wedding job | ~2 weeks |
+| M2 | **MVP: Drive + Dropbox** — built, see status below | Dashboard, scan tree, queue, dynamic-split engine, crash-safe resume, verify+copy, final report, keep-awake. Used on one real wedding job | ~2 weeks |
 | M3 | More providers | WeTransfer, OneDrive (personal + business), TeraBox | ~1 week each, TeraBox most effort |
 | M4 | Polish | Re-sync, skip patterns, multiple jobs, notifications, settings, log export for bug reports | ~1 week |
 | M5 | Productise (later) | Official APIs + Google OAuth verification, licensing/payments, Chrome Web Store + Edge listing, privacy policy, opt-in error reporting | — |
@@ -183,3 +183,29 @@ or skipped (setting).
 Still to confirm on the editor's Windows PC (that's what the test tools are for):
 real-link speeds with parallel connections, external-drive copy speed, crash survival on a
 user-picked folder, Dropbox listing on a real link, Drive files > 100 MB (virus-scan page).
+
+### M2 — built (Dec 2026)
+- **Saved download jobs** (IndexedDB via Dexie): every file's state and byte-level progress is
+  stored, so nothing is lost when Chrome closes, crashes or the PC restarts.
+- **Scheduler** (`src/jobs/runner.ts`): 3 files at once × 4 connections each (small files use 1),
+  finished files copied to the drive one at a time *while* others download, staging-space guard,
+  per-file retries with back-off (10 s → 15 min), then "failed" with the reason.
+- **Survives outages**: while the computer is offline the engine waits instead of failing.
+- **Unplugged drive**: the job pauses with "Check the drive is connected, then press Resume";
+  downloaded data stays safe in staging.
+- **Copy is atomic**: written as `name.getdrive-part`, renamed only when complete.
+- **Auto-resume**: when Chrome starts again the dashboard reopens by itself and continues
+  (if the folder permission is still granted; otherwise one "Resume" click).
+- **Single-runner lock** so two dashboard tabs can't download the same job twice.
+- UI: Downloads tab (new download → choose folder → start; job list with progress, speed,
+  time left, active files, failed files, Pause / Resume / Retry failed / Remove), toolbar badge
+  with %, desktop notification when done. M1 checks moved to a "Test tools" tab.
+- Tests: 43 unit tests (10 new for the scheduler: crash recovery, pause/resume, skip existing,
+  retries, unplugged drive, low disk space, real IndexedDB) and 2 end-to-end tests:
+  - real Google Drive folder → job → byte-identical files; second job skips all;
+  - 670 MB fake-cloud job with random disconnects: Pause/Resume clicked, Chrome **SIGKILLed at
+    40 %**, relaunched → dashboard reopened and finished by itself; every byte verified,
+    names sanitised, empty folders created, no leftovers, only ~1 % downloaded twice.
+
+Not done in M2 (planned for M4): choosing only some folders, skip patterns (.THM/.XML),
+re-sync, settings screen, several jobs running at once (jobs run one at a time).
