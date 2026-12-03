@@ -209,3 +209,14 @@ user-picked folder, Dropbox listing on a real link, Drive files > 100 MB (virus-
 
 Not done in M2 (planned for M4): choosing only some folders, skip patterns (.THM/.XML),
 re-sync, settings screen, several jobs running at once (jobs run one at a time).
+
+### M3 (part 1): WeTransfer, built (Dec 2026)
+- `src/providers/wetransfer.ts`: `we.tl` short links and `wetransfer.com/downloads/…` links
+  (including email-recipient links). Lists via `prepare-download`; downloads each file
+  separately (`intent: single_file`) so every file can resume. The zip option is never used.
+  Folder uploads (`/` in names) are rebuilt as folders.
+- Verified live: the built extension calls WeTransfer's real API without CORS or Origin
+  problems and shows a clear message for expired or invalid links. Not yet verified with a
+  real, live transfer: whether the signed download links accept Range requests, and whether
+  they always stay on `*.wetransfer.com` / `*.wetransfer.net` hosts.
+- OneDrive and TeraBox remain.

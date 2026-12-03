@@ -2,7 +2,7 @@
   "name": "get-drive",
   "description": "Bulk, resumable downloads of shared cloud folders into the same folder structure on disk",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "scripts": {
     "dev": "wxt",

@@ -10,6 +10,11 @@ const PROVIDER_HOSTS = [
   // Dropbox
   'https://www.dropbox.com/*',
   'https://*.dropboxusercontent.com/*',
+  // WeTransfer (we.tl short links, the transfer API, signed download links)
+  'https://we.tl/*',
+  'https://wetransfer.com/*',
+  'https://*.wetransfer.com/*',
+  'https://*.wetransfer.net/*',
 ];
 
 export default defineConfig({
@@ -17,7 +22,7 @@ export default defineConfig({
   vite: () => ({ plugins: [tailwindcss()] }),
   manifest: ({ mode }) => ({
     name: 'Get-Drive',
-    description: 'Download whole shared folders (Google Drive, Dropbox, …) with resume, full speed and the same folder structure.',
+    description: 'Download whole shared folders (Google Drive, Dropbox, WeTransfer, …) with resume, full speed and the same folder structure.',
     permissions: [
       'storage',
       'unlimitedStorage',

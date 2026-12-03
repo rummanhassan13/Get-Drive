@@ -177,13 +177,13 @@ function NewDownload({ controller, providers, initialLink, onCreated, busy }: {
           value={link}
           onChange={e => setLink(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && provider && runScan()}
-          placeholder="Paste a Google Drive or Dropbox folder link"
+          placeholder="Paste a Google Drive, Dropbox or WeTransfer link"
           className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand dark:border-slate-700 dark:bg-slate-950"
         />
         <Button data-testid="scan" onClick={runScan} disabled={!provider || scanning}>{scanning ? 'Scanning…' : 'Scan folder'}</Button>
       </div>
       <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-        {link && !provider ? 'This link isn’t supported yet. Supported now: Google Drive and Dropbox folder links.'
+        {link && !provider ? 'This link isn’t supported yet. Supported now: Google Drive and Dropbox folder links, and WeTransfer links.'
           : provider ? `Detected: ${provider.label}` : 'OneDrive, WeTransfer and TeraBox are coming next.'}
       </p>
       {scanning && <div className="mt-3"><Status tone="info">{scanMsg || 'Starting…'}</Status></div>}

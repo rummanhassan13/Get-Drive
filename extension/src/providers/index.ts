@@ -1,6 +1,7 @@
 import { createDropbox } from './dropbox';
 import { createGDrive } from './gdrive';
 import { createTestCloud } from './testcloud';
+import { createWeTransfer } from './wetransfer';
 import type { Provider } from './types';
 
 export * from './types';
@@ -13,6 +14,7 @@ export function createProviders(): Provider[] {
       fetch: (u, i) => fetch(u, i),
       getCookie: async name => (await chrome.cookies.get({ url: 'https://www.dropbox.com', name }))?.value,
     }),
+    createWeTransfer(),
     // Automated tests only; compiled out of normal builds.
     ...(import.meta.env.MODE === 'e2e' ? [createTestCloud()] : []),
   ];

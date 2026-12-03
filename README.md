@@ -21,9 +21,12 @@ the link, choose where to save, and Get-Drive downloads everything for you.
 |---|---|
 | Google Drive | ✅ Supported |
 | Dropbox | ✅ Supported (beta) |
-| OneDrive, WeTransfer, TeraBox | Coming soon |
+| WeTransfer | ✅ Supported (beta) |
+| OneDrive, TeraBox | Coming soon |
 
 ## Install
+
+Works in Google Chrome on Windows and Mac.
 
 1. Download the latest `get-drive-chrome.zip` and unzip it.
 2. Open `chrome://extensions` in Chrome.
@@ -33,7 +36,7 @@ the link, choose where to save, and Get-Drive downloads everything for you.
 
 ## How to use
 
-1. Open the shared folder link in Chrome and click the **Get-Drive** icon.
+1. Open the shared folder or WeTransfer link in Chrome and click the **Get-Drive** icon.
    Get-Drive opens in its own tab and scans the folder.
    You can also right-click a link and choose **Download with Get-Drive**.
 2. Check the folder list, file count and total size.
@@ -48,6 +51,9 @@ the link, choose where to save, and Get-Drive downloads everything for you.
 - **If the drive is unplugged,** plug it back in and click **Resume**.
 - **Public links need no sign-in.** For links shared only with your account, sign in to that service in Chrome first.
 - **Google Docs, Sheets and Slides are skipped,** because they aren't downloadable files.
+- **Use exFAT for external drives** if you move them between Windows and Mac. FAT32 can't hold files over 4 GB, and a Mac can't write to NTFS drives.
+- **On a Mac,** if macOS asks whether Chrome may access a removable volume, click **Allow**. Keep the lid open (or the Mac plugged into a display): closing it puts the Mac to sleep and pauses the download.
+- **WeTransfer links expire** after a few days, so start those downloads soon.
 - **Private by design.** Files go directly from the cloud service to your computer. Nothing passes through any other server.
 
 ---
