@@ -21,8 +21,9 @@ the link, choose where to save, and Get-Drive downloads everything for you.
 |---|---|
 | Google Drive | ✅ Supported |
 | Dropbox | ✅ Supported (beta) |
+| OneDrive (personal, Business and SharePoint) | ✅ Supported |
 | WeTransfer | ✅ Supported (beta) |
-| OneDrive, TeraBox | Coming soon |
+| TeraBox | ✅ Supported (beta), sign-in required |
 
 ## Install
 
@@ -36,7 +37,7 @@ Works in Google Chrome on Windows and Mac.
 
 ## How to use
 
-1. Open the shared folder or WeTransfer link in Chrome and click the **Get-Drive** icon.
+1. Open the client's share link in Chrome and click the **Get-Drive** icon.
    Get-Drive opens in its own tab and scans the folder.
    You can also right-click a link and choose **Download with Get-Drive**.
 2. Check the folder list, file count and total size.
@@ -50,6 +51,8 @@ Works in Google Chrome on Windows and Mac.
 - **After a crash or restart,** open Chrome again and Get-Drive continues on its own. If Chrome asks for access to your folder again, click **Resume**, then **Allow**.
 - **If the drive is unplugged,** plug it back in and click **Resume**.
 - **Public links need no sign-in.** For links shared only with your account, sign in to that service in Chrome first.
+- **TeraBox needs a TeraBox account.** Sign in once at terabox.com in Chrome (a free account works). TeraBox slows down downloads on free accounts; Get-Drive can't change that.
+- **Password-protected links:** open the link in Chrome, enter the password, then scan again.
 - **Google Docs, Sheets and Slides are skipped,** because they aren't downloadable files.
 - **Use exFAT for external drives** if you move them between Windows and Mac. FAT32 can't hold files over 4 GB, and a Mac can't write to NTFS drives.
 - **On a Mac,** if macOS asks whether Chrome may access a removable volume, click **Allow**. Keep the lid open (or the Mac plugged into a display): closing it puts the Mac to sleep and pauses the download.

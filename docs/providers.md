@@ -11,8 +11,8 @@ maintained tool's code / official docs · **[unverified]** = community reports /
 | Provider | List folder | Per-file URL | Range (resume/parallel) | Login needed | Fragility |
 |---|---|---|---|---|---|
 | Google Drive | `embeddedfolderview?id=` (HTML, recurse yourself; no sizes) | `drive.usercontent.google.com/download?id=&export=download&confirm=t` | yes [tested] | no for public links; session helps with quota | medium |
-| OneDrive personal | badger token → `my.microsoftpersonalcontent.com/_api/v2.0/shares/u!…` | `@content.downloadUrl` (~1 h) | yes [source] | no | high |
-| OneDrive Business / SharePoint | guest `FedAuth` cookie + `PROPFIND` / `RenderListDataAsStream` | file URL + `download=1` | yes [source] | guest cookie from opening link | medium |
+| OneDrive personal | badger token → `my.microsoftpersonalcontent.com/_api/v2.0/shares/u!…` | `@content.downloadUrl` | yes [tested] | no | high |
+| OneDrive Business / SharePoint | guest `FedAuth` cookie + `_api/web/GetFolderByServerRelativePath` | `_layouts/15/download.aspx?UniqueId=` | yes [tested] | guest cookie from opening link | medium |
 | Dropbox | `POST /list_shared_link_folder_entries` (paged) | entry `href` + `dl=1` → `*.dl.dropboxusercontent.com` | yes [tested] | no | medium |
 | TeraBox | `/api/shorturlinfo` + `/share/list` | `/share/download` → `dlink` (~8 h) | yes [source] | **yes** (logged-in session) | very high |
 | WeTransfer | `POST /api/v4/transfers/<id>/prepare-download` | `POST …/download` `intent: single_file` → signed `direct_link` | single files resumable [source] | no | medium |
@@ -39,8 +39,11 @@ maintained tool's code / official docs · **[unverified]** = community reports /
 - `@content.downloadUrl` is pre-authenticated, ~1 h lifetime, supports Range.
 
 ## OneDrive for Business / SharePoint
-- Opening an "Anyone" link sets a guest `FedAuth` cookie; with it, WebDAV `PROPFIND` lists
-  recursively and files download with Range. Tenants may disable/expire links or block
+- Opening an "Anyone" link sets a guest `FedAuth` cookie and redirects to a page whose `id=`
+  is the folder's server path [tested]. With the cookie, `GET <web>/_api/web/
+  GetFolderByServerRelativePath(decodedurl='…')?$expand=Folders,Files` lists it, and
+  `<web>/_layouts/15/download.aspx?UniqueId=<id>` returns 206 for Range requests [tested].
+  `/_api/v2.0/shares/…` is refused for guests [tested]. Password pages contain `txtPassword`. Tenants may disable/expire links or block
   downloads; expect 429 + `Retry-After`. Best done from a content script in the share page.
 
 ## Dropbox
@@ -54,7 +57,9 @@ maintained tool's code / official docs · **[unverified]** = community reports /
 - Bandwidth is charged to the *sharer*: 20 GB/day on Basic, then the link pauses 24 h.
 
 ## TeraBox
-- `GET /sharing/link?surl=` (sets cookies; scrape `jsToken`, `dp-logid`) → `/api/shorturlinfo`
+- Without the share page's cookies and `jsToken`, `shorturlinfo` / `share/list` return 400210 /
+  400141 (verification) [tested]. With them, listing works anonymously [tested].
+- `GET /sharing/link?surl=` (sets cookies; scrape `jsToken` from `fn%28%22<hex>%22%29`) → `/api/shorturlinfo`
   (`shareid, uk, sign, timestamp`) → `/share/list?dir=` (100/page, works anonymously).
 - `/share/download?fid_list=` returns `dlink` only for logged-in sessions (`ndus` cookie).
   Errors: `-6 / 4000020 / 400141` stale tokens, `400210` verification wall.

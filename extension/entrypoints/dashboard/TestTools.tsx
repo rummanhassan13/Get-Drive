@@ -157,6 +157,14 @@ export default function TestTools() {
     };
     await probe('Google Drive', 'google.com', 'https://drive.google.com/drive/my-drive');
     await probe('Dropbox', 'dropbox.com', 'https://www.dropbox.com/home');
+    // TeraBox only gives download links to signed-in users: look for its login cookie.
+    let tbx: string | undefined;
+    for (const d of ['terabox.com', '1024tera.com', 'terabox.app', '1024terabox.com', 'teraboxapp.com', 'freeterabox.com']) {
+      if (await chrome.cookies.get({ url: `https://www.${d}/`, name: 'ndus' }).catch(() => null)) { tbx = d; break; }
+    }
+    rows.push(tbx
+      ? { service: 'TeraBox', state: 'ok', detail: `Signed in (${tbx})` }
+      : { service: 'TeraBox', state: 'none', detail: 'Not signed in — needed for TeraBox downloads' });
     setLogins(rows);
     rows.forEach(r => log(`Login check ${r.service}: ${r.detail}`));
   }
@@ -196,8 +204,8 @@ export default function TestTools() {
           <Button data-testid="scan" onClick={runScan} disabled={!provider || scanning}>{scanning ? 'Scanning…' : 'Scan folder'}</Button>
         </div>
         <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-          {link && !provider ? 'Not recognised yet. Supported now: Google Drive and Dropbox folder links, and WeTransfer links.'
-            : provider ? `Detected: ${provider.label}` : 'Supported now: Google Drive, Dropbox, WeTransfer. OneDrive and TeraBox come next.'}
+          {link && !provider ? 'Not recognised. Supported: Google Drive, Dropbox, OneDrive / SharePoint, WeTransfer and TeraBox share links.'
+            : provider ? `Detected: ${provider.label}` : 'Supported: Google Drive, Dropbox, OneDrive / SharePoint, WeTransfer, TeraBox.'}
         </p>
         {scanning && <div className="mt-3"><Status tone="info">{scanMsg || 'Starting…'}</Status></div>}
         {scanError && (

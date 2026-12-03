@@ -1,5 +1,6 @@
 import { defineConfig } from 'wxt';
 import tailwindcss from '@tailwindcss/vite';
+import { TERABOX_DOMAINS } from './src/providers/terabox';
 
 // Hosts the extension may talk to. Requests to these carry the user's own login cookies.
 const PROVIDER_HOSTS = [
@@ -15,6 +16,16 @@ const PROVIDER_HOSTS = [
   'https://wetransfer.com/*',
   'https://*.wetransfer.com/*',
   'https://*.wetransfer.net/*',
+  // OneDrive personal (share links, the web viewer's token service, file API + downloads)
+  'https://1drv.ms/*',
+  'https://onedrive.live.com/*',
+  'https://api-badgerp.svc.ms/*',
+  'https://my.microsoftpersonalcontent.com/*',
+  'https://*.1drv.com/*',
+  // OneDrive for Business / SharePoint
+  'https://*.sharepoint.com/*',
+  // TeraBox and its mirror domains (share pages, API, download servers)
+  ...TERABOX_DOMAINS.flatMap(d => [`https://${d}/*`, `https://*.${d}/*`]),
 ];
 
 export default defineConfig({
@@ -22,7 +33,7 @@ export default defineConfig({
   vite: () => ({ plugins: [tailwindcss()] }),
   manifest: ({ mode }) => ({
     name: 'Get-Drive',
-    description: 'Download whole shared folders (Google Drive, Dropbox, WeTransfer, …) with resume, full speed and the same folder structure.',
+    description: 'Download whole shared folders (Google Drive, Dropbox, OneDrive, WeTransfer, TeraBox) with resume, full speed and the same folder structure.',
     permissions: [
       'storage',
       'unlimitedStorage',

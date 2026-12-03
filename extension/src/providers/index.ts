@@ -1,5 +1,7 @@
 import { createDropbox } from './dropbox';
 import { createGDrive } from './gdrive';
+import { createOneDrive } from './onedrive';
+import { createTeraBox } from './terabox';
 import { createTestCloud } from './testcloud';
 import { createWeTransfer } from './wetransfer';
 import type { Provider } from './types';
@@ -15,6 +17,11 @@ export function createProviders(): Provider[] {
       getCookie: async name => (await chrome.cookies.get({ url: 'https://www.dropbox.com', name }))?.value,
     }),
     createWeTransfer(),
+    createOneDrive(),
+    createTeraBox({
+      fetch: (u, i) => fetch(u, i),
+      getCookie: async (url, name) => (await chrome.cookies.get({ url, name }))?.value,
+    }),
     // Automated tests only; compiled out of normal builds.
     ...(import.meta.env.MODE === 'e2e' ? [createTestCloud()] : []),
   ];

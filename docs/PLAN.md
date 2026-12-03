@@ -220,3 +220,26 @@ re-sync, settings screen, several jobs running at once (jobs run one at a time).
   real, live transfer: whether the signed download links accept Range requests, and whether
   they always stay on `*.wetransfer.com` / `*.wetransfer.net` hosts.
 - OneDrive and TeraBox remain.
+
+### M3 (part 2): OneDrive, SharePoint and TeraBox, built (Dec 2026)
+- `src/providers/onedrive.ts`, one adapter for both kinds of OneDrive link:
+  - **Personal** (`1drv.ms`, `onedrive.live.com`, old `s!` and new `/c/` links) uses the
+    anonymous "Badger" token from OneDrive's own web viewer, the share API, paged children, and
+    `@content.downloadUrl` (Range OK, refreshed per file).
+  - **Business / SharePoint** (`*.sharepoint.com`, `:f:/g/`, `:f:/s/`, `:f:/r/` links) opens the
+    link to get the guest cookie, lists with `GetFolderByServerRelativePath`, and downloads via
+    `download.aspx?UniqueId=` (Range OK). It skips the library's hidden `Forms` folder and gives
+    clear messages for password, expired and sign-in-only links.
+- **Verified live:** the built extension downloaded a public OneDrive folder (7 files, 168 MB,
+  nested) and a public university SharePoint folder (255 MB, three levels deep). Every file was
+  byte-identical to an independent direct download.
+- `src/providers/terabox.ts`: works from the user's own TeraBox login (the `ndus` cookie, found
+  on whichever TeraBox domain they're signed in to).
+  - Flow: share page → `jsToken` → `shorturlinfo` → paged `share/list` (root and subfolders) →
+    per-file `dlink` (fallback `share/download`) → signed CDN link with Range support.
+  - Error codes map to plain messages (password, human-check wall, removed link, not signed in).
+  - **Verified live:** the listing flow (anonymous). **Not verified:** downloading. That needs a
+    signed-in account, so test it on the real machine.
+  - TeraBox throttles free accounts on its servers; we don't try to bypass that.
+- Unit tests: 62 total, adding tests for OneDrive personal, SharePoint and TeraBox. The existing
+  crash/resume and Drive end-to-end tests still pass.

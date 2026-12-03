@@ -20,6 +20,7 @@ npm run build        # → .output/chrome-mv3 (load unpacked)
 npm run zip          # → .output/get-drive-<version>-chrome.zip
 npm run build:e2e    # build with the test-only local "fake cloud" connector
 npm run e2e          # end-to-end: real Drive folder + crash/resume test (needs Playwright)
+E2E_LINK='<share link>' node test/e2e/live-e2e.mjs   # download any real link, print sizes + SHA-256
 ```
 
 ## Extension layout
